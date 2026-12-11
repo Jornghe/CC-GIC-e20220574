@@ -30,19 +30,19 @@ My function code is in [lambda_function.py](lambda_function.py).
 
 1. Describe, step by step, what happens from the moment you click **Upload** until the log line appears in CloudWatch. Name each AWS service involved.
 
-   When you click Upload, **Amazon S3** receives the file and stores it as an object (a PUT event). S3 immediately fires the event notification to **AWS Lambda**, which starts the `educative-lambda-function`. Lambda uses **IAM** (LabRole) to assume the permissions needed to call the S3 API — it copies the object into the type folder, deletes the original, then lists the bucket to count files by type. The `print()` statements in the function send output to **Amazon CloudWatch Logs**, where the log stream is created if it does not exist, and the log events appear within seconds.
+   When you click Upload, **Amazon S3** stores the file as an object and fires a PUT event notification to **AWS Lambda**. Lambda runs the `educative-lambda-function` using the **IAM** LabRole for permissions. The function copies the file into a type folder, deletes the original, then lists the bucket to count files by type. The `print()` calls send output to **Amazon CloudWatch Logs**, where the log events appear within seconds.
 
 2. Why was the trigger limited to **PUT** events? What would happen with **All object create events**?
 
-   The function writes to the same bucket by calling `copy_object`, which is itself an object-create event. If the trigger listened to all create events, the copy would fire the function again, causing an infinite loop (or at minimum repeated failures as S3 refuses a same-key copy). Limiting to PUT means only a direct upload starts the function; the function's own copy does not.
+   The function calls `copy_object`, which is also an object-create event. If the trigger used all create events, the copy would trigger the function again, causing an infinite loop. Using PUT means only a direct upload starts the function, not the function's own copy.
 
 3. The function uses `LabRole`. Which two permissions does this role need for the function to work?
 
-   The role needs **AmazonS3FullAccess** (to copy, delete and list objects in the bucket) and **CloudWatchLogsFullAccess** (or the basic Lambda execution policy) so the function can write log events to CloudWatch Logs.
+   It needs **AmazonS3FullAccess** to copy, delete, and list objects in the bucket, and **CloudWatchLogsFullAccess** so the function can write log events to CloudWatch Logs.
 
 4. You never started or stopped a server in this lab. Who runs your code, and what do you pay for?
 
-   **AWS Lambda** runs the code on managed infrastructure that is fully invisible to you. You pay only for the number of invocations and the compute time (measured in GB-seconds) while the function is actually executing — there is no charge when it is idle.
+   **AWS Lambda** runs the code. You pay per invocation and per GB-second of compute time the function uses. There is no charge when it is idle.
 
 ## Clean up
 
